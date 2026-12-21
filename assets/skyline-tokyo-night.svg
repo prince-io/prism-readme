@@ -2187,9 +2187,9 @@
     </g>
 
     <g class="pf-bar" style="transform-origin:758.5px 396.9px;animation-delay:1.040s">
-        <polygon points="746.98,396.92 758.51,403.36 758.51,400.36 746.98,393.91" fill="#124f62"/>
-        <polygon points="770.03,396.92 758.51,403.36 758.51,400.36 770.03,393.91" fill="#0e4050"/>
-        <polygon points="758.51,387.47 770.03,393.91 758.51,400.36 746.98,393.91" fill="#155E75"/>
+        <polygon points="746.98,396.92 758.51,403.36 758.51,391.68 746.98,385.23" fill="#bcc2d6"/>
+        <polygon points="770.03,396.92 758.51,403.36 758.51,391.68 770.03,385.23" fill="#989dad"/>
+        <polygon points="758.51,378.79 770.03,385.23 758.51,391.68 746.98,385.23" fill="#E0E7FF"/>
     </g>
 
     <g class="pf-bar" style="transform-origin:656.1px 396.9px;animation-delay:0.960s">

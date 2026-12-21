@@ -2407,9 +2407,9 @@
     </g>
 
     <g class="pf-bar" style="transform-origin:781.3px 404.3px;animation-delay:1.040s">
-        <polygon points="769.53,404.25 781.27,410.82 781.27,407.76 769.53,401.20" fill="#9b9462"/>
-        <polygon points="793.01,404.25 781.27,410.82 781.27,407.76 793.01,401.20" fill="#7e7850"/>
-        <polygon points="781.27,394.63 793.01,401.20 781.27,407.76 769.53,401.20" fill="#B9B075"/>
+        <polygon points="769.53,404.25 781.27,410.82 781.27,398.91 769.53,392.35" fill="#211933"/>
+        <polygon points="793.01,404.25 781.27,410.82 781.27,398.91 793.01,392.35" fill="#1b1429"/>
+        <polygon points="781.27,385.78 793.01,392.35 781.27,398.91 769.53,392.35" fill="#271E3D"/>
     </g>
 
     <g class="pf-bar" style="transform-origin:676.9px 404.3px;animation-delay:0.960s">
