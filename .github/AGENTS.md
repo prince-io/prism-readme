@@ -9,6 +9,7 @@
 ## Local Contracts
 - Runs hourly (`cron "0 * * * *"`) and on `workflow_dispatch`, on the default branch.
 - Needs `contents: write`; commits `assets/**` + `tools/*_cache.json` only when they change.
+- Checkout pins to the default-branch tip (not the queued event SHA); the commit step retries by merging `origin/main` (`-X ours`) if the push is rejected.
 - Uses stdlib Python only (`convert.py` and `textures.py`, the Pillow-based scripts, are not run here).
 - The commit is what triggers the Vercel Git integration to redeploy.
 

@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-python@v5
         with:
@@ -40,7 +42,18 @@ jobs:
           git add assets tools/*_cache.json
           if git diff --cached --quiet; then
             echo "No changes to commit"
-          else
-            git commit -m "chore: refresh banners"
-            git push
+            exit 0
           fi
+          git commit -m "chore: refresh banners"
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "Pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt); syncing with origin/main"
+            git fetch origin main
+            git -c core.editor=true merge -X ours --no-edit origin/main
+            sleep 3
+          done
+          echo "Push failed after retries" >&2
+          exit 1

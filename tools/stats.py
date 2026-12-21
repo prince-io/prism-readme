@@ -24,13 +24,15 @@ ROOT = Path(__file__).resolve().parent.parent
 USER = "prince-io"
 STATS_URL = (
     f"https://github-readme-stats.vercel.app/api?username={USER}"
-    "&include_all_commits=true&count_private=true"
+    "&include_all_commits=true"
 )
 LANGS_URL = (
     f"https://github-readme-stats.vercel.app/api/top-langs/?username={USER}"
-    "&include_all_commits=true&count_private=true&layout=compact"
+    "&include_all_commits=true&layout=compact"
 )
 STREAK_URL = f"https://streak-stats.demolab.com/?user={USER}"
+
+ERROR_MARKERS = ("Something went wrong", "Could not fetch")
 
 TEXT = re.compile(r">([^<>]{1,80})</text>")
 DATE = re.compile(r"[A-Z][a-z]{2} \d+ - ([A-Z][a-z]{2} \d+|Present)")
@@ -45,7 +47,7 @@ def fetch(url, tries=3):
         except Exception as exc:  # noqa: BLE001
             last = exc
             time.sleep(2)
-    raise SystemExit(f"fetch failed: {url}: {last}")
+    raise RuntimeError(f"fetch failed: {url}: {last}")
 
 
 def texts(svg):
@@ -91,15 +93,45 @@ def parse_streaks(svg):
 
 
 def cache():
-    data = {
-        "overall": parse_overall(fetch(STATS_URL)),
-        "streaks": parse_streaks(fetch(STREAK_URL)),
-        "languages": parse_langs(fetch(LANGS_URL)),
-    }
     target = ROOT / "tools" / "stats_cache.json"
+    old = {}
+    if target.exists():
+        try:
+            old = json.loads(target.read_text())
+        except Exception:  # noqa: BLE001
+            old = {}
+
+    sections = [
+        ("overall", STATS_URL, parse_overall),
+        ("streaks", STREAK_URL, parse_streaks),
+        ("languages", LANGS_URL, parse_langs),
+    ]
+    data = {}
+    for key, url, parser in sections:
+        items = []
+        for attempt in range(2):
+            try:
+                svg = fetch(url)
+            except Exception as exc:  # noqa: BLE001
+                print(f"  {key}: fetch failed (attempt {attempt + 1}): {exc}")
+                time.sleep(2)
+                continue
+            if any(marker in svg for marker in ERROR_MARKERS):
+                print(f"  {key}: upstream error (attempt {attempt + 1}); retrying")
+                time.sleep(2)
+                continue
+            items = parser(svg)
+            if items:
+                break
+            print(f"  {key}: empty parse (attempt {attempt + 1}); retrying")
+            time.sleep(2)
+        if not items:
+            items = old.get(key, [])
+            print(f"  warning: {key} unavailable; keeping previous ({len(items)} items)")
+        data[key] = items
+        print(f"  {key}: {len(items)}")
+
     target.write_text(json.dumps(data, indent=1) + "\n")
-    for key in data:
-        print(f"  {key}: {len(data[key])}")
     print(f"wrote {target.relative_to(ROOT)}")
 
 
